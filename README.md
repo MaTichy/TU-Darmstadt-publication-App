@@ -13,7 +13,7 @@ I built Publication Analyzer to compare a local BibTeX collection with bibliogra
 Python 3.10+ · SQLite with FTS5 · macOS or Linux
 
 ```sh
-git clone https://github.com/MaTichy/TU-Darmstadt-publication-App-portfolio.git publication-analyzer
+git clone https://github.com/MaTichy/TU-Darmstadt-publication-App.git publication-analyzer
 cd publication-analyzer
 python3 -m venv .venv
 source .venv/bin/activate

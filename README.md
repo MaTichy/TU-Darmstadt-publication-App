@@ -31,6 +31,10 @@ The demo has two records titled *Cognitive Load in Virtual Reality Navigation* w
 
 To review conflicting DOIs, filter **Needs review**, select **Keep separate**, open **Distinct**, and choose **Reopen**.
 
+![A heatmap shows annual comparison counts for fictional publications from 2021 to 2025. Ten findings comprise three DOI matches, three review pairs, two local-only rows and two source-only rows.](docs/annual-comparison.svg)
+
+[View the plotting script](figures/plot.py)
+
 ## How the catalogue works
 
 The current version runs locally for one user with Flask, Waitress and SQLite.

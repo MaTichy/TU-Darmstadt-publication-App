@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block body %}
+  <div class="line title">
+    <div>
+      <div class="eyebrow">Library</div>
+      <h1>Publication catalogue</h1>
+    </div>
+    <div class="buttons">
+      <button data-dialog="complete">Complete citation</button>
+      <button data-dialog="search">Online search</button>
+      <button class="primary" data-dialog="import">+ Import BibTeX</button>
+    </div>
+  </div>
+  {% if not active %}
+    <section class="empty">
+      <h2>Start with a bibliography</h2>
+      <p>Import a BibTeX file, search online or compare two fictional collections offline.</p>
+      <form method="post" action="/demo">
+        {{ csrf() }}<button class="primary">Open example comparison</button>
+      </form>
+    </section>
+  {% else %}
+    <div class="columns">
+      <aside>
+        <h3>Collections</h3>
+        {% for s in snapshots %}
+          <a class="item {{ 'selected' if s.id==active.id }}"
+             href="/collection/{{ s.id }}">
+            <span>{{ s.name }}<small>#{{ s.id }} · {{ s.created[:10] }}</small></span>
+            <b>{{ s.papers }}</b></a>
+        {% endfor %}
+        <h3>Contributors</h3>
+        {% for a in leaders %}
+          <a class="item"
+             href="{{ url_for('home',sid=active.id,author=a.display_name) }}">{{ a.display_name }}<b>{{ a.papers }}</b></a>
+        {% endfor %}
+      </aside>
+      <div>
+        <div class="line">
+          <h2>{{ active.name }}</h2>
+          <button data-dialog="compare" {% if snapshots|length<2 %}disabled{% endif %}>Compare collections</button>
+        </div>
+        {% if active.issues %}
+          <p class="warning" role="status">
+            {% if coverage|selectattr("status","equalto","failed")|list|length==coverage|length %}Search failed. No source completed.{% else %}Partial coverage. Differences are provisional.{% endif %}
+          </p>
+        {% endif %}
+        <div class="coverage">
+          {% for s in coverage %}
+            <span class="pill {{ s.status }}">{{ s.name }} · {{ s.status }} · {{ s.row_count }}</span> {{ s.note }} {% endfor %}
+        </div>
+        <form class="filter">
+          <input aria-label="Search"
+                 type="search"
+                 name="q"
+                 value="{{ filters.q }}"
+                 placeholder="Title, author or DOI">
+          <input name="author"
+                 value="{{ filters.author }}"
+                 aria-label="Author"
+                 placeholder="Author">
+          <select name="year" aria-label="Year">
+            <option value="">All years</option>
+            {% for y in years %}
+              <option {{'selected' if y.year|string==filters.year}}>{{ y.year }}</option>
+            {% endfor %}
+          </select>
+          <button>Filter</button>
+          <a href="/collection/{{ active.id }}">Reset</a>
+        </form>
+        <div class="line meta">
+          <b>{{ count }} publications</b>
+          <div>
+            Export results &nbsp;<a href="{{ url_for('home',sid=active.id,format='bib',**filters) }}">BibTeX</a> · <a href="{{ url_for('home',sid=active.id,format='csv',**filters) }}">CSV</a>
+          </div>
+        </div>
+        <section class="sheet">
+          {% for p in records %}
+            <article class="paper">
+              <b class="year">{{ p.fields.get("year") or '—' }}</b>
+              <div>
+                <h4>{{ p.fields.get("title") or 'Untitled' }}</h4>
+                <p>{{ p.fields.get('author', '')|replace(' and ', ' · ') }}</p>
+                <small>{{ p.venue }} {{ p.fields.get('doi', '') }}</small>
+              </div>
+              <span class="source">{{ p.sources }}</span></article>
+          {% else %}
+            <div class="pad">No matching publications in this collection.</div>
+          {% endfor %}
+        </section>
+        <div class="buttons pages">
+          {% if page>1 %}
+            <a href="{{ url_for('home',sid=active.id,page=page-1,**filters) }}">Previous</a>
+          {% endif %}
+          {% if count>page*40 %}
+            <a href="{{ url_for('home',sid=active.id,page=page+1,**filters) }}">Next</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}

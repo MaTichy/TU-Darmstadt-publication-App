@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=77.0.3", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pub-analyzer"
+version = "2.0.0"
+description = "Compare academic publications from multiple sources against a local BibTeX database"
+requires-python = ">=3.10"
+license = "MIT"
+readme = "README.md"
+
+dependencies = [
+    "bibtexparser>=1.4,<2",
+    "Flask>=3.1,<4",
+    "waitress>=3,<4",
+    "pandas>=2.0",
+    "rapidfuzz>=3.0",
+    "requests>=2.28",
+    "urllib3>=1.26,<3",
+]
+
+[project.optional-dependencies]
+scholar = ["scholarly>=1.7"]
+dev = [
+    "pytest>=7.0",
+    "ruff>=0.4",
+    "mypy>=1.0",
+    "pandas-stubs",
+    "types-requests",
+]
+
+[project.scripts]
+pub-analyzer = "pub_analyzer.app:main"
+
+[tool.setuptools.package-data]
+pub_analyzer = ["schema.sql", "ui/templates/*.html", "ui/static/*", "examples/*.bib"]
+
+[tool.setuptools.packages.find]
+include = ["pub_analyzer*"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

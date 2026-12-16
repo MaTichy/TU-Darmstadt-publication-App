@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+tkenv/
+
+# Environment
+.env
+
+# Logs
+*.log
+
+# Data files (user-specific)
+*.bib
+*.csv
+publications_cache.json
+
+# Temp files
+temp_*.bib
+completed_*.bib
+
+# macOS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Local catalogue, WAL files and generated caches
+*.sqlite*
+*.db
+*.db-*
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+!pub_analyzer/examples/*.bib

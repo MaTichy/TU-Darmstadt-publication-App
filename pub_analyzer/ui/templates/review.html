@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% macro citation(r) %}
+  {% if r %}
+    <h4>{{ r.get("title") or 'Untitled' }}</h4>
+    <p>{{ r.get('author', '')|replace(' and ', ' · ') }}</p>
+    <small>{{ r.get('year', '—') }} &nbsp;·&nbsp; <code>{{ r.get("doi") or 'No DOI' }}</code></small>
+  {% else %}
+    <span class="blank">No corresponding record</span>
+  {% endif %}
+{% endmacro %}
+{% block body %}
+  <div class="line title">
+    <div>
+      <div class="eyebrow">Reconciliation</div>
+      <h1>Compare publications</h1>
+    </div>
+    <div class="buttons">
+      <button data-dialog="import">Import BibTeX</button>
+      <button class="primary"
+              data-dialog="compare"
+              {% if snapshots|length<2 %}disabled{% endif %}>+ New comparison</button>
+    </div>
+  </div>
+  {% if not active %}
+    <section class="empty">
+      <h2>Compare two collections</h2>
+      <p>Start with a local file and an online search, or explore the offline example.</p>
+      <form method="post" action="/demo">
+        {{ csrf() }}<button>Open example comparison</button>
+      </form>
+    </section>
+  {% else %}
+    <div class="line context">
+      <div>
+        <a href="/collection/{{ active.local_id }}">{{ active.lhs }}</a>
+        <span class="vs">vs</span>
+        <a href="/collection/{{ active.remote_id }}">{{ active.rhs }}</a>
+        {% if active.author or active.year %}· {{ active.author }} {{ active.year }}{% endif %}
+      </div>
+      <select class="history" aria-label="Saved comparisons">
+        {% for r in runs %}
+          <option value="{{ r.id }}"
+                  {{'selected' if r.id==active.id}}>Run {{ r.id }} · {{ r.created[:10] }} · {{ r.lhs }} / {{ r.rhs }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% if active.provisional %}
+      <p class="warning">Partial source coverage. Treat differences as provisional. Open the collections above to check provider status.</p>
+    {% endif %}
+    {% set labels = {
+      "review": "Needs review",
+      "matched": "Matched",
+      "remote": "Source only",
+      "local": "Local only",
+      "different": "Distinct"
+    } %}
+    <div class="stats">
+      {% for code,name in [('', 'All findings')]+labels.items()|list %}
+        <a href="{{ url_for('review',cid=active.id,status=code) }}"
+           class="{{'chosen' if code==status}}">
+          <span>
+            <i class="{{ code }}"></i>{{ name }}</span>
+          <b>{{ counts[code] if code else total }}</b></a>
+      {% endfor %}
+    </div>
+    <div class="line meta">
+      <b>{{ count }} findings</b>
+      <div>
+        Export this view &nbsp; <a href="{{ url_for('review',cid=active.id,status=status,format='bib',side='lhs') }}">Local BibTeX</a> · <a href="{{ url_for('review',cid=active.id,status=status,format='bib',side='rhs') }}">Source BibTeX</a>
+      </div>
+    </div>
+    <section class="sheet">
+      <div class="pair heading">
+        <span>Local publication</span>
+        <span>Source publication</span>
+        <span>Evidence &amp; decision</span>
+      </div>
+      {% for item in records %}
+        <article class="pair">
+          <div>{{ citation(item.lhs) }}</div>
+          <div>{{ citation(item.rhs) }}</div>
+          <div>
+            <span class="pill {{ item.outcome }}">{{ labels[item.outcome] }}</span>
+            <p>{{ item.reason }}{% if item.score is not none %} · {{ item.score|round|int }}% title{% endif %}</p>
+            {% if item.status=="review" and item.local_paper and item.remote_paper %}
+              <form action="/reviews/{{ active.id }}/{{ item.id }}"
+                    method="post"
+                    class="buttons small">
+                {{ csrf() }}<input type="hidden" name="status" value="{{ status }}">
+                {% if item.outcome=="review" %}
+                  <button name="action" value="same">Match</button>
+                  <button name="action" value="different">Keep separate</button>
+                {% else %}
+                  <button name="action" value="open">Reopen</button>
+                {% endif %}
+              </form>
+            {% endif %}
+          </div>
+        </article>
+      {% else %}
+        <div class="pad">No findings in this view.</div>
+      {% endfor %}
+    </section>
+    <div class="buttons pages">
+      {% if page>1 %}
+        <a href="{{ url_for('review',cid=active.id,page=page-1,status=status) }}">Previous</a>
+      {% endif %}
+      {% if count>page*40 %}
+        <a href="{{ url_for('review',cid=active.id,page=page+1,status=status) }}">Next</a>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endblock %}

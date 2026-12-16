@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Publication Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static',filename='app.css') }}">
+    <script defer src="{{ url_for('static',filename='app.js') }}"></script>
+  </head>
+  <body>
+    {% macro csrf() -%}
+      <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    {%- endmacro %}
+    {% macro snapshot_options(selected) %}
+      {% for s in snapshots %}
+        <option value="{{ s.id }}"
+                {{ 'selected' if selected==s.id }}>#{{ s.id }} · {{ s.name }} ({{ s.papers }})</option>
+      {% endfor %}
+    {% endmacro %}
+    <header>
+      <div class="wrap line">
+        <a class="brand" href="/">
+          <svg width="32"
+               height="32"
+               viewBox="0 0 32 32"
+               fill="none"
+               aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#70e0c3" />
+            <g stroke="#112c3e" stroke-width="2.2" stroke-linejoin="round">
+            <path d="M7 11 16 6l9 5-9 5Z" />
+            <path d="m7 16 9 5 9-5M7 21l9 5 9-5" />
+            </g>
+          </svg>Publication Analyzer</a>
+          <nav>
+            <a class="{{ 'on' if request.endpoint=='home' }}" href="/">Catalogue</a>
+            <a class="{{ 'on' if request.endpoint=='review' }}" href="/reviews">Comparisons</a>
+          </nav>
+          <span class="local">
+            <i></i>Local SQLite</span>
+        </div>
+      </header>
+      <main class="wrap">
+        {% for message in get_flashed_messages() %}
+          <p role="alert" class="warning">{{ message }}</p>
+        {% endfor %}
+        {% block body %}{% endblock %}
+      </main>
+      {% for id,title,path,label in [('import','Import BibTeX','/import','Import'),('search','Find publications','/search','Search sources'),('compare','Compare collections','/compare','Compare'),('complete','Complete a citation','/complete','Download BibTeX')] %}
+        <dialog id="{{ id }}">
+          <form action="{{ path }}"
+                method="post"
+                {% if id=='import' %}enctype="multipart/form-data"{% endif %}>{{ csrf() }}
+            <div class="line">
+              <h2>{{ title }}</h2>
+              <button class="close" type="button" aria-label="Close dialog">×</button>
+            </div>
+            {% if id=="import" %}
+              <p>Choose a UTF-8 bibliography up to 8 MB. Your original file stays unchanged.</p>
+              <label>
+                BibTeX file<input required name="file" type="file" accept=".bib,.bibtex">
+              </label>
+            {% elif id=="search" %}
+              <p>The providers you select will receive the author name. Published metadata stays in this catalogue after the search.</p>
+              <label>
+                Author<input required name="author" placeholder="Given name and surname">
+              </label>
+              <fieldset>
+                <legend>Online sources</legend>
+                {% for s in sources %}
+                  <label class="check">
+                  <input type="checkbox"
+                         name="source"
+                         value="{{ s }}"
+                         {% if loop.first %}checked{% endif %}>{{ s }}{{' · optional' if s=='Google Scholar'}}</label>
+                {% endfor %}
+              </fieldset>
+            {% elif id=="compare" %}
+              {% set local = active.id if request.endpoint=='home' and active else snapshots[-1].id if snapshots else 0 %}
+              {% set other = snapshots|rejectattr('id','equalto',local)|first %}
+              <label>
+                Local collection<select name="local" required>{{ snapshot_options(local) }}</select>
+              </label>
+              <label>
+                Reference collection<select name="remote"
+                                            required>{{ snapshot_options(other.id if other else 0) }}</select>
+              </label>
+              <p>Optional filters apply to both collections.</p>
+              <label>
+                Author<input name="author">
+              </label>
+              <label>
+                Year<input name="year" pattern="[0-9]{4}">
+              </label>
+            {% else %}
+              <p>Send a title or DOI to the optional btac tool and download the result.</p>
+              <label>
+                Title or DOI<input required name="citation">
+              </label>
+            {% endif %}
+            <button class="primary" type="submit">{{ label }}</button>
+          </form>
+        </dialog>
+      {% endfor %}
+    </body>
+  </html>

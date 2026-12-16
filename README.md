@@ -2,7 +2,9 @@
 
 **TU Darmstadt project · Python · SQLite · Flask**
 
-I built Publication Analyzer to compare a local BibTeX collection with bibliographic sources. Changing titles, incomplete sources and conflicting records make matching difficult. A local SQLite catalogue keeps the evidence for later review.
+I built Publication Analyzer at TU Darmstadt’s [Telecooperation Lab (TK)](https://www.informatik.tu-darmstadt.de/telekooperation/telecooperation_group/index.en.jsp) for [Prof. Dr. Max Mühlhäuser](https://www.informatik.tu-darmstadt.de/telekooperation/staff_tk/tk_staff_details_23168.en.jsp). To complete the annual publication list, we needed to compare the lab’s publications with the university’s records and identify any missing papers.
+
+The original desktop application compared a local BibTeX file with external bibliographic sources. The current edition saves comparisons and review decisions in a local SQLite catalogue.
 
 [Run the offline demo](#offline-demo) · [Database design and queries](docs/catalogue.md) · [Matching logic](pub_analyzer/core/comparison.py) · [Tests](#development)
 
@@ -31,7 +33,7 @@ To review conflicting DOIs, filter **Needs review**, select **Keep separate**, o
 
 ## How the catalogue works
 
-The original desktop application compared BibTeX with bibliographic provider results. This edition runs locally for one user with Flask, Waitress and SQLite.
+The current version runs locally for one user with Flask, Waitress and SQLite.
 
 Import UTF-8 files up to 8 MB, then compare two saved snapshots. Filter the catalogue by contributor, year, or search text, and export data in BibTeX or CSV format.
 
